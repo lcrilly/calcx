@@ -20,7 +20,7 @@ use lexer::Syntax;
 use parser::Expression;
 
 /// The help text. `{name}` becomes the name the program was run as, and `{max}`
-/// what `--precision=max` means in this build.
+/// what `--decimals=max` means in this build.
 const USAGE: &str = "\
 Evaluate arithmetic expressions on the command line or from stdin (without quoting)
 
@@ -51,11 +51,11 @@ Expressions:
   with _ (1_000). Unmatched closing bracket encapsulates prior numbers: 12+5}/2
 
 Options:
-  -p N, --precision=N|max
+  -d N, --decimals=N|max
     Decimal places for non-terminating results (default: 5).
     max = {max}
 
-  --pretty[=always|auto|never|SAMPLE]
+  -p, --pretty[=always|auto|never|SAMPLE]
     Read and write numbers with digit grouping in the local style. No value
     means 'always', 'auto' applies when output is a terminal, 'never' forces
     off, SAMPLE explicitly sets the style, e.g. 1.234,5

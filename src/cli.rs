@@ -61,44 +61,45 @@ pub enum Command<'a> {
     Run(Options, &'a [String]),
 }
 
-fn parse_precision(value: &str) -> Result<Precision, Error> {
+fn parse_decimals(value: &str) -> Result<Precision, Error> {
     match value {
         "max" => Ok(Precision::Max),
         _ => value
             .parse()
             .map(Precision::Places)
-            .map_err(|_| Error::usage(format!("invalid precision '{value}' (expected an integer or 'max')"))),
+            .map_err(|_| Error::usage(format!("invalid number of decimals '{value}' (expected an integer or 'max')"))),
     }
 }
 
-/// Reads a precision option at the start of `args`, returning it and how many arguments it used.
-fn precision_option(args: &[String]) -> Result<Option<(Precision, usize)>, Error> {
+/// Reads a decimals option at the start of `args` (`--decimals=N`, `--decimals N`,
+/// `-d N`, `-dN`, `-d=N`), returning it and how many arguments it used.
+fn decimals_option(args: &[String]) -> Result<Option<(Precision, usize)>, Error> {
     let Some(first) = args.first() else {
         return Ok(None);
     };
     let with_next = || {
         let value = args.get(1).ok_or_else(|| Error::usage(format!("{first} requires a value")))?;
-        Ok(Some((parse_precision(value)?, 2)))
+        Ok(Some((parse_decimals(value)?, 2)))
     };
 
-    if let Some(rest) = first.strip_prefix("--precision") {
+    if let Some(rest) = first.strip_prefix("--decimals") {
         return match rest.strip_prefix('=') {
-            Some(value) => Ok(Some((parse_precision(value)?, 1))),
+            Some(value) => Ok(Some((parse_decimals(value)?, 1))),
             None if rest.is_empty() => with_next(),
             None => Err(Error::usage(format!("unknown option '{first}'"))),
         };
     }
-    if let Some(rest) = first.strip_prefix("-p") {
+    if let Some(rest) = first.strip_prefix("-d") {
         if let Some(value) = rest.strip_prefix('=') {
-            return Ok(Some((parse_precision(value)?, 1)));
+            return Ok(Some((parse_decimals(value)?, 1)));
         }
         if rest.is_empty() {
             return with_next();
         }
-        if let Ok(p) = parse_precision(rest) {
-            return Ok(Some((p, 1)));
+        if let Ok(decimals) = parse_decimals(rest) {
+            return Ok(Some((decimals, 1)));
         }
-        // Anything else (e.g. "-pi") is an expression, not an option.
+        // Anything else is an expression, not an option.
     }
     Ok(None)
 }
@@ -116,14 +117,16 @@ pub fn parse_options(args: &[String]) -> Result<Command<'_>, Error> {
             "-h" | "--help" => return Ok(Command::Help),
             "-V" | "--version" => return Ok(Command::Version),
             "-r" | "--rows" => options.rows = true,
-            "--pretty" => options.pretty = Some(Pretty { when: When::Always, format: None }),
-            _ if let Some(value) = arg.strip_prefix("--pretty=") => {
+            // `-p` takes a value only after '=': `-p 1,234.5` would read like an expression.
+            // Only `-p` itself is the option, so `-pi` is still an expression.
+            "-p" | "--pretty" => options.pretty = Some(Pretty { when: When::Always, format: None }),
+            _ if let Some(value) = arg.strip_prefix("--pretty=").or_else(|| arg.strip_prefix("-p=")) => {
                 options.pretty = Some(match When::parse(value) {
                     Some(when) => Pretty { when, format: None },
                     None => Pretty { when: When::Always, format: Some(NumberFormat::from_example(value)?) },
                 });
             }
-            _ => match precision_option(&args[i..])? {
+            _ => match decimals_option(&args[i..])? {
                 Some((precision, used)) => {
                     options.precision = precision;
                     i += used;

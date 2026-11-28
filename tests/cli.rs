@@ -52,8 +52,8 @@ fn ok(args: &[&str], stdin: Option<&str>) -> String {
 fn readme_examples_still_hold() {
     assert_eq!(ok(&["2x{3+4}"], None), "14\n");
     assert_eq!(ok(&["2", "x", "{3", "+", "4}"], None), "14\n");
-    assert_eq!(ok(&["-p=10", "√2"], None), "1.4142135624\n");
-    let two_pi = ok(&["--precision=max"], Some("2π\n"));
+    assert_eq!(ok(&["-d=10", "√2"], None), "1.4142135624\n");
+    let two_pi = ok(&["--decimals=max"], Some("2π\n"));
     if cfg!(feature = "precise") {
         assert!(two_pi.starts_with("6.28318530717958647692528676655900576839433879875021164194988918461563281257"));
         assert_eq!(two_pi.trim().len(), 101); // 100 significant digits
@@ -132,7 +132,7 @@ fn complete_arguments_leave_stdin_alone() {
 fn lone_negative_number_continues_stdin() {
     assert_eq!(ok(&["-1"], Some("10\n")), "9\n");
     assert_eq!(ok(&["-", "1"], Some("10\n20\n")), "9\n19\n");
-    assert_eq!(ok(&["-p1", "-0.5"], Some("2\n")), "1.5\n");
+    assert_eq!(ok(&["-d1", "-0.5"], Some("2\n")), "1.5\n");
     // With nothing on stdin (cron, CI, < /dev/null) it is just the number.
     assert_eq!(ok(&["-3"], Some("")), "-3\n");
     assert_eq!(ok(&["-3"], None), "-3\n");
@@ -163,8 +163,8 @@ fn ambiguous_numbers_are_errors() {
 
 #[test]
 fn pretty() {
-    assert_eq!(ok(&["--pretty=1,234.5", "-p1", "1000π"], None), "3,141.6\n");
-    assert_eq!(ok(&["--pretty=1.234,5", "-p1", "1000π"], None), "3.141,6\n");
+    assert_eq!(ok(&["--pretty=1,234.5", "-d1", "1000π"], None), "3,141.6\n");
+    assert_eq!(ok(&["--pretty=1.234,5", "-d1", "1000π"], None), "3.141,6\n");
     assert_eq!(ok(&["--pretty=1,234.5", "+1"], Some("3,141.6\n")), "3,142.6\n");
     assert_eq!(ok(&["--pretty=1.234,5", "+1"], Some("3.141,6\n")), "3.142,6\n");
     let env = [("CALCX_NUMBER_FORMAT", "1.234,5")];
@@ -227,5 +227,16 @@ fn options() {
     assert_eq!(calc(&["--pretty=nonsense", "1"], None).code, 2);
     // After `--`, "-r" is an (invalid) expression rather than --rows.
     assert_eq!(calc(&["--", "-r"], None).code, 1);
-    assert_eq!(ok(&["-p2", "--", "-1/3"], None), "-0.33\n");
+    assert_eq!(ok(&["-d2", "--", "-1/3"], None), "-0.33\n");
+    assert_eq!(ok(&["-d", "2", "1/3"], None), "0.33\n");
+    assert_eq!(ok(&["--decimals", "2", "1/3"], None), "0.33\n");
+    assert_eq!(calc(&["-d"], None).code, 2);
+    assert!(calc(&["-d=x", "1"], None).stderr.contains("invalid number of decimals 'x'"));
+    assert_eq!(calc(&["--precision=2", "1"], None).code, 2); // the old name is gone
+    // -p is --pretty, but only on its own: -pi is an expression.
+    assert_eq!(ok(&["-p=1,234.5", "1234567"], None), "1,234,567\n");
+    let env = [("CALCX_NUMBER_FORMAT", "1.234,5")];
+    assert_eq!(calc_env(&["-p", "1234567"], None, &env).stdout, "1.234.567\n");
+    assert_eq!(ok(&["-pi"], None), "-3.14159\n");
+    assert_eq!(ok(&["-d1", "-pi"], None), "-3.1\n");
 }

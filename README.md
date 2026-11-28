@@ -20,7 +20,7 @@ calcx {3x4}^2  →  144          # Shell-safe characters to avoid quoting/escapi
 calcx √[∑1…2³ + ∏3…4]  →  14.5 # Supports scientific characters
 calcx '(99 - {36÷3})%4'  →  3  # Nested brackets of different styles
 calcx 15+4+3}/2  →  11         # Unmatched closing bracket wraps everything prior
-calcx 2π12  →  75.39822        # Wieldy default precision for irrationals (see --precision)
+calcx 2π12  →  75.39822        # Wieldy default precision for irrationals (see --decimals)
 calcx avg 1,2,3,5,8  →  3.8    # Send lists to functions
 seq 1 10 | calcx sum  →  55    # Receive lists from stdin
 date +%s | calcx +60x60x24  →  # Apply partial expressions to values from stdin
@@ -106,16 +106,16 @@ date +%s | calcx +60x60x24  →  # Apply partial expressions to values from stdi
 
 - Integers stay integers: `7/7` → `1`.
 - Terminating decimals print in full: `1/64` → `0.015625`.
-- Recurring and irrational results print up to 5 places (trailing zeros trimmed) unless overridden with `--precision`.
+- Recurring and irrational results print up to 5 places (trailing zeros trimmed) unless overridden with `--decimals`.
 - The scope for large numbers and depth of precision is dependent on the install option (see [Build & install](#build--install)).
 
 ## Command line options
 
-| Option syntax                      | |
-|------------------------------------|-|
-| `-pN` `--precision=N\|max`         | Number of decimal places for non-integer results (default: 5). `max` depends on build. |
-| `--pretty[=always\|auto\|SAMPLE]`  | Read and write numbers using the locale's style for digit grouping and decimals. |
-| `-r` `--rows`                      | Preserve rows of input instead of merging into a single list |
+| Option syntax                          | |
+|----------------------------------------|-|
+| `-dN` `--decimals=N\|max`              | Number of decimal places for non-integer results (default: 5). `max` depends on build. |
+| `-p` `--pretty[=always\|auto\|SAMPLE]` | Read and write numbers using the locale's style for digit grouping and decimals. |
+| `-r` `--rows`                          | Preserve rows of input instead of merging into a single list |
 
 Command line options must be specified first, before the expression, to avoid being mistaken for a negative number. `--` explicitly ends the options.
 
@@ -124,11 +124,11 @@ Command line options must be specified first, before the expression, to avoid be
 With `--pretty`, the locale's number representation for digit grouping and decimals is detected and displayed on output. When stdin is present, the locale's style is used to interpret the values so that commas (`,`) are **not** treated as a list separator.
 
 ```shell
-$ calcx --pretty -p1 1000π                    # en_GB, en_US
+$ calcx --pretty -d1 1000π                    # en_GB, en_US
 3,141.6
-$ calcx --pretty -p1 1000π                    # de_DE
+$ calcx --pretty -d1 1000π                    # de_DE
 3.141,6
-$ calcx --pretty -p1 1000π | calcx --pretty +1 # Not a list
+$ calcx --pretty -d1 1000π | calcx --pretty +1 # Not a list
 3,142.6
 $ calcx --pretty=0,00,000.0 ∑1…1234}/2        # Provide sample style
 3,80,997.5
@@ -155,12 +155,12 @@ large numbers and arbitrary precision:
 
 - Arithmetic is exact (i128 rationals) until a result is irrational or overflows, then it falls back to f64.
 - f64 results of 1e16 or more print in scientific notation, since their low digits aren't real.
-- `--precision=max` is constrained to f64 (approximately 16 significant digits).
+- `--decimals=max` is constrained to f64 (approximately 16 significant digits).
 
 When built with `--features precise`, `calcx` uses the [dashu](https://github.com/cmpute/dashu) crates for big numbers and deeper precision:
 
 - Exact results can be up to about 300,000 digits: `2^200`, `100!` and `99999999999999999999^2` print every digit.
-- Irrational results are computed to the requested precision rather than f64: `calcx -p=50 √2` gives 50 correct places, and `-p=max` gives 100 significant digits.
+- Irrational results are computed to the requested precision rather than f64: `calcx -d=50 √2` gives 50 correct places, and `-d=max` gives 100 significant digits.
 - Large values keep their digits instead of switching to scientific notation (`10^30π` → `3141592653589793238462643383279.50288`), and numbers far beyond f64's range still work: `exp 1000` → `1.97007e434`.
 
 When built with the necessary dependencies, `calcx -V` will include "(precise)".
