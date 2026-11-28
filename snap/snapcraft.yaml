@@ -2,20 +2,28 @@ name: calcx
 title: calcx
 base: core24
 version: '0.3.0'
-summary: Arithmetic on the command line and on lists of numbers, without quoting
+summary: Command line calculator (without quoting) for arithmetic expressions and lists
 description: |
-  calcx evaluates arithmetic expressions given as arguments, with no shell
-  quoting needed:
+  Construct expressions with conventional infix operators, scientific symbols
+  and common spreadsheet functions. Multiple options are provided to enable
+  the use of shell-safe characters without the need for quoting or escaping.
 
-      calcx 2x{3+4}               → 14
-      calcx avg 3,4,8             → 5
-      seq 1 10 | calcx sum        → 55
-      date +%s | calcx +60x60x24  → tomorrow, in seconds
+  If you spend a lot of time in your shell or keep a terminal window for ad hoc tasks
+  then this is a convenient tool for one-shot calculations and the escalating complexity
+  that sometimes follows.
 
-  Pipe numbers in and apply partial expressions to them, use spreadsheet-style
-  functions on lists, and read and write numbers in your locale's style with
-  --pretty. Arithmetic is exact until a result is irrational; this build also
-  handles big numbers and arbitrary precision (calcx -p 50 √2).
+  There is no interactive mode; expressions are expected on the command line: `calcx 9+7`.
+  Expressions and lists of numbers can also be consumed from stdin, enabling pipelining.
+  There are several conveniences for use in a shell/terminal environment:
+
+   - No quoting or escaping is needed. Alternatives are provided for characters that have special meaning to common shells such as `()*`
+   - Use ASCII and unicode characters to minimize on typing and construct natural looking expressions.
+   - Multiple styles of brackets to avoid escaping and aid readability of complex nesting.
+   - Opening brackets are optional. An unmatched closing bracket encapsulates all the numbers before it.
+   - Designed for pipelining. Receive expressions or numbers from stdin and apply partial expressions to them.
+   - Use a mix of infix notation `calcx 1+2` and functional programming (spreadsheet) style `calcx sum(1,2)` for access to scientific functions.
+
+  calcx is written in Rust with support for large numbers and deep precision.
 license: MIT
 website: https://github.com/lcrilly/calcx
 source-code: https://github.com/lcrilly/calcx
