@@ -143,13 +143,7 @@ $ calcx --pretty=0,00,000.0 ∑1…1234}/2        # Provide sample style
 
 ## Build & install
 
-On Linux, install from the [Snap Store](https://snapcraft.io/calcx), which provides the precise build for amd64 and arm64:
-
-```
-sudo snap install calcx
-```
-
-To build from source: `calcx` was written in Rust by claude-opus-5-5. Install the Rust toolchain from your preferred package manager or get it from https://rustup.rs/
+`calcx` was written in Rust by claude-opus-5-5. Install the Rust toolchain from your preferred package manager or get it from https://rustup.rs/
 
 ```
 cargo build --release      # → target/release/calcx
