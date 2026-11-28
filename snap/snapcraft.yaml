@@ -1,5 +1,5 @@
 name: calcx
-title: calcx
+title: calcx - command line calculator
 base: core24
 version: '0.3.0'
 summary: Command line calculator (without quoting) for arithmetic expressions and lists
