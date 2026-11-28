@@ -8,7 +8,7 @@
 * Multiple styles of brackets to avoid escaping and aid readability of complex nesting.
 * Opening brackets are optional. An unmatched closing bracket encapsulates all the numbers before it.
 * Designed for pipelining. Receive expressions or numbers from stdin and apply partial expressions to them.
-* Use a mix of infix notation `calcx 1+2` and functional programming (spreadsheet) style `calcx sum 1,2` for access to scientific functions.
+* Use a mix of infix notation `calcx 1+2` and functional programming (spreadsheet) style `calcx "sum(1,2)"` for access to scientific functions.
 
 > **Note**: `calcx` is mostly designed for one-shot calculations on the command line and the escalating complexity that sometimes follows. It does not provide an interactive shell of its own - `bc(1)` is your friend for that type of experience.
 
