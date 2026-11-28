@@ -17,11 +17,11 @@ description: |
   There are several conveniences for use in a shell/terminal environment:
 
    * No quoting or escaping is needed. Alternatives are provided for characters that have special meaning to common shells such as `()*`
-   * Use ASCII and unicode characters to minimize on typing and construct natural looking expressions.
+   * Use ASCII and Unicode characters to minimize typing and construct natural looking expressions.
    * Multiple styles of brackets to avoid escaping and aid readability of complex nesting.
    * Opening brackets are optional. An unmatched closing bracket encapsulates all the numbers before it.
    * Designed for pipelining. Receive expressions or numbers from stdin and apply partial expressions to them.
-   * Use a mix of infix notation `calcx 1+2` and functional programming (spreadsheet) style `calcx sum(1,2)` for access to scientific functions.
+   * Use a mix of infix notation `calcx 1+2` and functional programming (spreadsheet) style `calcx sum 1,2` for access to scientific functions.
 
   calcx is written in Rust with support for large numbers and deep precision.
 license: MIT
